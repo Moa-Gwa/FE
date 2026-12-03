@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { getHolidayPreset } from "@hyunbinseo/holidays-kr";
 import type { ScheduleEntry } from "@/types";
 import { scheduleKey, weekSegments } from "@/lib/calendarEvents";
 import { colorText, scheduleColor } from "@/lib/scheduleColors";
@@ -44,6 +45,7 @@ export default function Calendar({
 }) {
   const pointerType = useRef("");
   const lastTap = useRef<{ day: string; at: number } | null>(null);
+  const [holidays, setHolidays] = useState<ReadonlySet<string>>(() => new Set());
   const first = new Date(year, month, 1);
   const count = new Date(year, month + 1, 0).getDate();
   const today = kstDay(new Date());
@@ -55,6 +57,19 @@ export default function Calendar({
   }, [focusDay]);
   const pad = (n: number) => String(n).padStart(2, "0");
 
+  useEffect(() => {
+    let cancelled = false;
+    getHolidayPreset(String(year))
+      .then((preset) => {
+        if (!cancelled) setHolidays(new Set(Object.keys(preset)));
+      })
+      .catch(() => {
+        // Only official-calendar years are published. Leave unavailable years unmarked.
+        if (!cancelled) setHolidays(new Set());
+      });
+    return () => { cancelled = true; };
+  }, [year]);
+
   const cells: (string | null)[] = Array.from({ length: Math.ceil((first.getDay() + count) / 7) * 7 }, (_, i) => {
     const number = i - first.getDay() + 1;
     return number > 0 && number <= count ? `${year}-${pad(month + 1)}-${pad(number)}` : null;
@@ -63,6 +78,7 @@ export default function Calendar({
     const number = Number(key.slice(8));
     const disabled = !!minDay && key < minDay;
     const inRange = !!range && key >= range.from && key <= range.to;
+    const holiday = holidays.has(key);
     const edge = inRange ? `${key === range!.from ? "range-start" : ""} ${key === range!.to ? "range-end" : ""}` : "";
     return (
       <div
@@ -70,7 +86,7 @@ export default function Calendar({
         role="button"
         tabIndex={0}
         aria-label={`${month + 1}월 ${number}일`}
-        className={`day ${markedDays.has(key) ? "event" : ""} ${key === today ? "today" : ""} ${key === selected ? "selected" : ""} ${inRange ? "in-range" : ""} ${edge} ${disabled ? "disabled" : ""}`}
+        className={`day ${markedDays.has(key) ? "event" : ""} ${holiday ? "holiday" : ""} ${key === today ? "today" : ""} ${key === selected ? "selected" : ""} ${inRange ? "in-range" : ""} ${edge} ${disabled ? "disabled" : ""}`}
         aria-disabled={disabled || undefined}
         onPointerDown={(event) => { pointerType.current = event.pointerType; }}
         onClick={(event) => {

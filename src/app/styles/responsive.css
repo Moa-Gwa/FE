@@ -667,6 +667,9 @@
 .calendar-planner .calendar-week-days .day:nth-child(7n) {
   color: #4677e6;
 }
+.calendar-planner .calendar-week-days .day.holiday .day-num {
+  color: #ed4747;
+}
 .calendar-planner .calendar-week-days .day-num {
   display: grid;
   place-items: center;
@@ -678,6 +681,10 @@
   background: #ed4747;
   color: #fff;
   font-weight: 500;
+}
+.calendar-planner .calendar-week-days .day.selected.holiday .day-num,
+.calendar-planner .calendar-week-days .day.today.holiday .day-num {
+  color: #fff;
 }
 .calendar-planner .calendar-week-days .day::after,
 .calendar-planner .day-dot {

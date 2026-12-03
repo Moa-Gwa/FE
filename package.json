@@ -12,6 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@hyunbinseo/holidays-kr": "^5.2027.2",
     "@stomp/stompjs": "^7.5.0",
     "@tanstack/react-query": "^5.104.1",
     "firebase": "^13.0.0",

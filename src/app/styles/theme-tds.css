@@ -733,8 +733,14 @@ span.chip.on,
 .calendar-grid .day.today .day-num {
   color: var(--coral-strong);
 }
+.calendar-grid .day.holiday .day-num {
+  color: var(--badge-red);
+}
 .calendar-grid .day.selected .day-num {
   background: var(--coral-strong);
+  color: #fff;
+}
+.calendar-grid .day.selected.holiday .day-num {
   color: #fff;
 }
 .calendar-grid .day.in-range {
