@@ -16,6 +16,7 @@ import {
 } from "@/lib/push";
 
 const ASKED_KEY = "moagwa.push-asked";
+const ASKED_EVENT = "moagwa:push-asked";
 
 function wasAsked() {
   try {
@@ -23,6 +24,25 @@ function wasAsked() {
   } catch {
     return true; // 저장소를 못 쓰면 매번 묻지 않음
   }
+}
+
+/** 같은 탭에서는 storage 이벤트가 오지 않으므로 직접 알림 */
+function subscribeAsked(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(ASKED_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(ASKED_EVENT, onChange);
+  };
+}
+
+function markAsked() {
+  try {
+    localStorage.setItem(ASKED_KEY, "1");
+  } catch {
+    // 저장 실패 시 이번 화면에서만 닫음
+  }
+  window.dispatchEvent(new Event(ASKED_EVENT));
 }
 
 const isSafari = () => /^((?!chrome|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
@@ -54,7 +74,8 @@ export default function PushToggleRow() {
   const [busy, setBusy] = useState(false);
   const [testing, setTesting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [asked, setAsked] = useState(wasAsked);
+  // 저장소 값은 서버 렌더에서 true(안 물어봄)로 그려 하이드레이션 불일치를 피하고, 클라이언트에서 실제 값으로 대체됨
+  const asked = useSyncExternalStore(subscribeAsked, wasAsked, () => true);
 
   // FCM이 토큰을 갱신했다면 서버에도 반영함
   useEffect(() => {
@@ -67,15 +88,11 @@ export default function PushToggleRow() {
   const on = !!stored && !unavailable && fcm.status !== "checking" && fcm.status !== "denied";
   const message = hint(fcm.status);
   // 권한을 아직 안 정한 기기에서만 처음 한 번 물어봄. 브라우저 권한창 차단은 되돌리기 어려워 먼저 확인함
-  const askNow = !asked && !stored && fcm.status === "idle" && Notification.permission === "default";
+  const askNow = !asked && !stored && fcm.status === "idle"
+    && typeof Notification !== "undefined" && Notification.permission === "default";
 
   function closeAsk() {
-    try {
-      localStorage.setItem(ASKED_KEY, "1");
-    } catch {
-      // 저장 실패 시 이번 화면에서만 닫음
-    }
-    setAsked(true);
+    markAsked();
   }
 
   async function toggle() {
