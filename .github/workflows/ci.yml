@@ -120,7 +120,7 @@ jobs:
           # 브랜치 이름: 최신 빌드 확인용
           tags: |
             type=sha,enable=${{ github.event_name != 'push' || github.ref == 'refs/heads/main' }}
-            type=sha,prefix=dev-,enable=${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
+            type=sha,prefix=dev-sha-,enable=${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
             type=ref,event=branch
       - name: 빌드·푸시
         uses: docker/build-push-action@v6
