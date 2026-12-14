@@ -39,7 +39,7 @@ export default function PortalGradeCard() {
     onSuccess: async () => {
       setConfirmDisconnect(false);
       await client.invalidateQueries({ queryKey: ["portal"] });
-      toast("포털 연동을 해제했어요. 저장한 아이디·비밀번호와 성적을 지웠어요.");
+      toast("포털 연동을 해제했어요. 저장한 아이디와 비밀번호, 성적을 지웠어요. 트리니티로 다시 로그인하면 다시 연동돼요.");
     },
   });
 
