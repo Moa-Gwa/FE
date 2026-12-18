@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
-import { useRef } from "react";
+import { type KeyboardEvent, useRef } from "react";
 import ImageGroup from "@/components/ImageGroup";
 import { assetUrl } from "@/lib/api";
 import type { Block, BlockLayout } from "@/types";
+import { continueList, type Edit, indentList, link, toggleWrap } from "@/components/markdownShortcuts";
 
 export type EditorBlock = Block & { key: string };
 
@@ -104,6 +105,34 @@ export default function BlocksEditor({
   );
 }
 
+/** 단축키 편집 적용. insertText로 넣어 Cmd+Z 되돌리기가 그대로 동작하게 함 */
+function applyEdit(el: HTMLTextAreaElement, edit: Edit, onChange: (v: string) => void) {
+  el.setSelectionRange(edit.from, edit.to);
+  if (!document.execCommand("insertText", false, edit.text)) {
+    onChange(el.value.slice(0, edit.from) + edit.text + el.value.slice(edit.to));
+  }
+  requestAnimationFrame(() => el.setSelectionRange(edit.selStart, edit.selEnd));
+}
+
+// 노션과 같은 단축키: Cmd/Ctrl + B 굵게, I 기울임, Shift+S 취소선, E 코드, K 링크
+function shortcut(e: KeyboardEvent<HTMLTextAreaElement>): Edit | null {
+  const el = e.currentTarget;
+  const { value, selectionStart: start, selectionEnd: end } = el;
+  if (e.nativeEvent.isComposing) return null; // 한글 조합 중 엔터는 글자 확정용
+  if (e.metaKey || e.ctrlKey) {
+    const key = e.key.toLowerCase();
+    if (key === "b" && !e.shiftKey) return toggleWrap(value, start, end, "**");
+    if (key === "i" && !e.shiftKey) return toggleWrap(value, start, end, "*");
+    if (key === "s" && e.shiftKey) return toggleWrap(value, start, end, "~~");
+    if (key === "e" && !e.shiftKey) return toggleWrap(value, start, end, "`");
+    if (key === "k" && !e.shiftKey) return link(value, start, end);
+    return null;
+  }
+  if (e.key === "Enter" && !e.shiftKey && !e.altKey) return continueList(value, start, end);
+  if (e.key === "Tab") return indentList(value, start, end, e.shiftKey);
+  return null;
+}
+
 function AutoTextarea({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const fit = (el: HTMLTextAreaElement) => {
     el.style.height = "auto";
@@ -116,7 +145,13 @@ function AutoTextarea({ value, onChange }: { value: string; onChange: (v: string
       }}
       className="block-text"
       value={value}
-      placeholder={"공지 내용을 적어 보세요… 노션처럼 **굵게**, - 목록, 1. 번호, # 제목, > 인용, - [ ] 체크박스를 쓸 수 있어요"}
+      onKeyDown={(e) => {
+        const edit = shortcut(e);
+        if (!edit) return;
+        e.preventDefault();
+        applyEdit(e.currentTarget, edit, onChange);
+      }}
+      placeholder={"공지 내용을 적어 보세요… 노션처럼 Cmd/Ctrl+B 굵게, I 기울임, K 링크, - 목록, 1. 번호, # 제목, > 인용, - [ ] 체크박스를 쓸 수 있어요"}
       onChange={(e) => {
         onChange(e.target.value);
         fit(e.target);
