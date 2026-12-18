@@ -1,6 +1,6 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useToast } from "@/components/Providers";
@@ -84,6 +84,7 @@ export function useNoticeForm(initial: AdminNotice | null) {
     return null;
   }
 
+  const qc = useQueryClient();
   const save = useMutation({
     mutationFn: (publishMode: NoticeInput["publishMode"]) => {
       const body: NoticeInput = {
@@ -104,6 +105,7 @@ export function useNoticeForm(initial: AdminNotice | null) {
         : api<AdminNotice>("/admin/notices", { method: "POST", body });
     },
     onSuccess: (_n, publishMode) => {
+      qc.invalidateQueries({ queryKey: ["admin"] }); // 실시간 이벤트 재조회는 지연되므로 바로 갱신
       toast(publishMode === "DRAFT" ? "임시저장했어요." : publishMode === "SCHEDULED" ? "예약 게시를 등록했어요." : "공지를 저장했어요.");
       router.replace("/admin/notices");
     },

@@ -97,6 +97,9 @@ jobs:
     permissions:
       contents: read
       packages: write
+    env:
+      # develop 빌드는 개발 API 주소를 번들에 박음(주소를 바꿀 때는 저장소 변수 NEXT_PUBLIC_API_BASE_URL_DEV)
+      NEXT_PUBLIC_API_BASE_URL: "${{ github.ref == 'refs/heads/develop' && (vars.NEXT_PUBLIC_API_BASE_URL_DEV || 'https://api-dev.moagwa.zruor.cc') || (vars.NEXT_PUBLIC_API_BASE_URL || 'https://api.moagwa.kr') }}"
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -112,9 +115,12 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/moa-gwa/fe
-          # sha-<짧은 해시>: 배포에 쓰는 고정 태그, 브랜치 이름: 최신 빌드 확인용
+          # sha-<짧은 해시>: 운영 배포에 쓰는 고정 태그. develop 푸시는 dev- 접두사 태그만 만들어 운영 태그를 덮지 않음
+          # dev-sha-<짧은 해시>: 개발 서버 배포에 쓰는 고정 태그(개발 API 주소로 빌드)
+          # 브랜치 이름: 최신 빌드 확인용
           tags: |
-            type=sha
+            type=sha,enable=${{ github.event_name != 'push' || github.ref == 'refs/heads/main' }}
+            type=sha,prefix=dev-sha-,enable=${{ github.event_name == 'push' && github.ref == 'refs/heads/develop' }}
             type=ref,event=branch
       - name: 빌드·푸시
         uses: docker/build-push-action@v6
@@ -127,7 +133,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           # NEXT_PUBLIC_* 값은 번들에 박히는 공개 값이라 Secrets가 아닌 저장소 Variables에서 주입
           build-args: |
-            NEXT_PUBLIC_API_BASE_URL=${{ vars.NEXT_PUBLIC_API_BASE_URL || 'https://api.moagwa.kr' }}
+            NEXT_PUBLIC_API_BASE_URL=${{ env.NEXT_PUBLIC_API_BASE_URL }}
             NEXT_PUBLIC_KAKAO_CLIENT_ID=${{ vars.NEXT_PUBLIC_KAKAO_CLIENT_ID }}
             NEXT_PUBLIC_FIREBASE_API_KEY=${{ vars.NEXT_PUBLIC_FIREBASE_API_KEY }}
             NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=${{ vars.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN }}
@@ -172,6 +178,46 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -qam "chore(deploy): 프론트 이미지 ${TAG} 배포" -m "$SOURCE"
+          # 다른 저장소 CI가 먼저 푸시했으면 최신 커밋 위로 옮겨 다시 시도
+          for i in 1 2 3; do git push && exit 0; git pull --rebase; done
+          exit 1
+
+  deploy-dev:
+    name: 개발 배포 태그 갱신
+    needs: image
+    # develop 푸시만 개발 서버 배포. main은 위 deploy가 운영에 반영
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    # 같은 환경의 배포 커밋이 순서대로 쌓이도록 한 번에 하나만 실행
+    concurrency: deploy-tag-dev
+    steps:
+      - name: infra 저장소 체크아웃
+        uses: actions/checkout@v4
+        with:
+          repository: Moa-Gwa/infra
+          # infra 쓰기 전용 deploy key. GITHUB_TOKEN은 이 저장소에만 쓸 수 있음
+          ssh-key: ${{ secrets.INFRA_DEPLOY_KEY }}
+      - name: 이미지 태그 변경·푸시
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IMAGE: ghcr.io/moa-gwa/fe
+          SOURCE: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+        run: |
+          FILE=k8s/overlays/dev/kustomization.yaml
+          # infra의 개발 오버레이가 아직 없는 동안(infra PR 병합 전)에는 건너뜀
+          [ -f "$FILE" ] || { echo "::warning::${FILE}이 없어 개발 배포를 건너뜀"; exit 0; }
+          # 그사이 develop에 더 새 커밋이 들어왔으면 그 실행이 배포하므로 건너뜀(늦게 끝난 이전 빌드가 개발 서버를 되돌리지 않도록)
+          LATEST=$(gh api "repos/${GITHUB_REPOSITORY}/commits/develop" -q .sha)
+          [ "$LATEST" = "$GITHUB_SHA" ] || { echo "develop 최신 커밋 ${LATEST::7}이 아니므로 건너뜀"; exit 0; }
+          # 개발 빌드의 고정 태그는 dev-sha-<해시>(위 이미지 빌드의 태그 규칙과 같아야 함)
+          TAG="dev-sha-${GITHUB_SHA::7}"
+          # images 항목에서 이 이미지 이름 다음 줄의 newTag 교체
+          sed -i "\#name: ${IMAGE}\$#{n;s#newTag: .*#newTag: ${TAG}#;}" "$FILE"
+          grep -A1 "name: ${IMAGE}$" "$FILE" | grep -q "newTag: ${TAG}$" || { echo "::error::${FILE}에서 ${IMAGE} 태그를 찾지 못함"; exit 1; }
+          git diff --quiet && { echo "이미 ${TAG} 배포 상태"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "chore(deploy): 프론트 개발 서버 이미지 ${TAG} 배포" -m "$SOURCE"
           # 다른 저장소 CI가 먼저 푸시했으면 최신 커밋 위로 옮겨 다시 시도
           for i in 1 2 3; do git push && exit 0; git pull --rebase; done
           exit 1

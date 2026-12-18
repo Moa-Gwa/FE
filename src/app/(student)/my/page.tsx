@@ -7,6 +7,7 @@ import { useState } from "react";
 import InlineError from "@/components/InlineError";
 import Icon from "@/components/Icon";
 import NoticeCard from "@/components/NoticeCard";
+import PortalGradeCard from "@/components/PortalGradeCard";
 import PushToggleRow from "@/components/PushToggleRow";
 import { useToast } from "@/components/Providers";
 import TopBar from "@/components/TopBar";
@@ -183,6 +184,8 @@ export default function MyPage() {
           <p className="hint">푸시를 꺼도 앱 안 알림센터에는 항상 쌓여요. 운영자 공지 알림은 끌 수 없어요.</p>
         </div>
       </section>
+
+      <PortalGradeCard />
 
       <button
           className="logout-text"

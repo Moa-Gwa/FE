@@ -40,6 +40,7 @@ test('new student onboards, finds a notice, saves it and sees it on the schedule
 });
 
 test('a notice published by an admin appears on an open student page without reloading', async ({ page }) => {
+  test.setTimeout(60_000); // 재조회가 최대 30초 지연됨
   await loginStudent(page);
   // 학생 화면은 연결 표시가 없어 SSE 응답이 열린 뒤에 공지를 게시함
   const stream = page.waitForResponse(r => new URL(r.url()).pathname === '/api/stream');
@@ -51,7 +52,7 @@ test('a notice published by an admin appears on an open student page without rel
   await createNotice(admin, { title });
   await admin.dispose();
   // SSE(/api/stream) 알림을 받아 목록만 다시 불러옴
-  await expect(page.getByText(title)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText(title)).toBeVisible({ timeout: 40_000 });
 });
 
 test.describe('regressions', () => {

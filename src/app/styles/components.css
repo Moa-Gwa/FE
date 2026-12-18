@@ -1388,3 +1388,46 @@ fieldset.blocks-editor {
 .consent-row span { flex: 1; }
 .consent-row a { color: var(--g500); font-size: 13px; }
 .consent-row.all { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+
+/* 포털 성적 목록 (내 정보 > 성적 알림) */
+.portal-grade-list {
+  display: flex;
+  flex-direction: column;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.portal-grade-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.portal-grade-row:last-child {
+  border-bottom: 0;
+}
+.portal-grade-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.portal-grade-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.portal-grade-meta {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--g500);
+}
+.portal-connect-dialog .form-group {
+  margin-bottom: 10px;
+}
