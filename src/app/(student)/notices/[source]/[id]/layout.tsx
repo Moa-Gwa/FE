@@ -10,7 +10,15 @@ export async function generateMetadata({ params }: LayoutProps<"/notices/[source
     const res = await fetch(`${API}/api/${path}/${id}`, { next: { revalidate: 60 } });
     if (!res.ok) return {};
     const n = (await res.json()) as { title: string; description: string | null; images: string[]; organization: { name: string } };
-    const description = (n.description ?? "").replace(/\s+/g, " ").slice(0, 120);
+    // 공유 미리보기에는 마크다운 기호를 빼고 글자만
+    const description = (n.description ?? "")
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/^\s{0,3}(#{1,6}|>|[-*+]\s+\[[ xX]\]|[-*+]|\d+\.)\s+/gm, "")
+      .replace(/(\*\*|__|~~|`)/g, "")
+      .replace(/^\s*([-*_]\s*){3,}$/gm, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 120);
     const image = n.images[0] ? (n.images[0].startsWith("/") ? `${API}${n.images[0]}` : n.images[0]) : undefined;
     return {
       title: `${n.title} — 모아과`,
