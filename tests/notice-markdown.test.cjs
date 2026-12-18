@@ -42,3 +42,44 @@ test('notice markdown never renders HTML or script links', () => {
   assert.doesNotMatch(html, /<img/);
   assert.doesNotMatch(html, /javascript:/);
 });
+
+const { toggleWrap, link, continueList, indentList } = require('../src/components/markdownShortcuts.ts');
+const apply = (value, e) => value.slice(0, e.from) + e.text + value.slice(e.to);
+
+test('Cmd+B wraps the selection in ** and a second press unwraps it', () => {
+  const bold = toggleWrap('모집 안내', 0, 2, '**');
+  assert.equal(apply('모집 안내', bold), '**모집** 안내');
+  assert.deepEqual([bold.selStart, bold.selEnd], [2, 4]);
+  const back = toggleWrap('**모집** 안내', 2, 4, '**');
+  assert.equal(apply('**모집** 안내', back), '모집 안내');
+  // 빈 선택이면 기호 사이에 커서
+  const empty = toggleWrap('', 0, 0, '**');
+  assert.equal(empty.text, '****');
+  assert.deepEqual([empty.selStart, empty.selEnd], [2, 2]);
+});
+
+test('Cmd+K turns the selection into a link with the caret in the address', () => {
+  const e = link('신청하기', 0, 4);
+  assert.equal(apply('신청하기', e), '[신청하기]()');
+  assert.equal(e.selStart, 7);
+});
+
+test('Enter continues a list like Notion and ends it on an empty item', () => {
+  const v = '- 하나';
+  assert.equal(apply(v, continueList(v, v.length, v.length)), '- 하나\n- ');
+  const n = '1. 첫째';
+  assert.equal(apply(n, continueList(n, n.length, n.length)), '1. 첫째\n2. ');
+  const t = '- [x] 완료';
+  assert.equal(apply(t, continueList(t, t.length, t.length)), '- [x] 완료\n- [ ] ');
+  const end = '- 하나\n- ';
+  assert.equal(apply(end, continueList(end, end.length, end.length)), '- 하나\n');
+  assert.equal(continueList('그냥 문장', 5, 5), null);
+});
+
+test('Tab indents a list item and Shift+Tab outdents it', () => {
+  const v = '- 하나\n- 둘';
+  const indented = apply(v, indentList(v, v.length, v.length, false));
+  assert.equal(indented, '- 하나\n  - 둘');
+  assert.equal(apply(indented, indentList(indented, indented.length, indented.length, true)), v);
+  assert.equal(indentList('그냥 문장', 0, 0, false), null);
+});
