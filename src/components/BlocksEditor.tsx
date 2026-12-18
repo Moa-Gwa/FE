@@ -116,7 +116,7 @@ function AutoTextarea({ value, onChange }: { value: string; onChange: (v: string
       }}
       className="block-text"
       value={value}
-      placeholder="공지 내용을 적어 보세요…"
+      placeholder={"공지 내용을 적어 보세요… 노션처럼 **굵게**, - 목록, 1. 번호, # 제목, > 인용, - [ ] 체크박스를 쓸 수 있어요"}
       onChange={(e) => {
         onChange(e.target.value);
         fit(e.target);

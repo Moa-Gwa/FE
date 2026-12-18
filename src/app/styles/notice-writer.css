@@ -322,7 +322,7 @@
 }
 .writer-preview .blk-text {
   margin: 0;
-  white-space: pre-wrap;
+  white-space: normal;
   font-size: 16px;
   line-height: 1.85;
   color: var(--g800);

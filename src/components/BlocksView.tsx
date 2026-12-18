@@ -1,15 +1,29 @@
+import ReactMarkdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
+import remarkGfm from "remark-gfm";
 import ImageGroup from "@/components/ImageGroup";
 import type { Block } from "@/types";
 
-/** Renders a blog-style notice body in the order the author arranged it. Text is plain text, never HTML. */
+// 노션과 같은 문법: GFM(표, 취소선, 체크박스, 자동 링크) + 엔터 한 번 줄바꿈
+const PLUGINS = [remarkGfm, remarkBreaks];
+
+/**
+ * Renders a blog-style notice body in the order the author arranged it. Text blocks are Markdown
+ * (Notion-style). Raw HTML is never rendered and unsafe link schemes are dropped by react-markdown.
+ */
 export default function BlocksView({ blocks }: { blocks: Block[] }) {
   return (
     <div className="blocks-view">
       {blocks.map((b, i) =>
         b.type === "TEXT" ? (
-          <p key={i} className="blk-text">
-            {b.text}
-          </p>
+          <div key={i} className="blk-text md">
+            <ReactMarkdown
+              remarkPlugins={PLUGINS}
+              components={{ a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" /> }}
+            >
+              {b.text}
+            </ReactMarkdown>
+          </div>
         ) : (
           <ImageGroup key={i} images={b.images} layout={b.layout} captions={b.captions} />
         ),
