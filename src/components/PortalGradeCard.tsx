@@ -5,10 +5,11 @@ import { useState } from "react";
 import Badge from "@/components/Badge";
 import InlineError from "@/components/InlineError";
 import PortalConnectDialog from "@/components/PortalConnectDialog";
+import PortalPauseNotice from "@/components/PortalPauseNotice";
 import { useToast } from "@/components/Providers";
 import { api } from "@/lib/api";
 import { fmtDateTime } from "@/lib/format";
-import { evaluationBadge, gradeLabel, gradeMeta, PORTAL_STATUS_LABEL, progressSummary } from "@/lib/portal";
+import { evaluationBadge, gradeLabel, gradeMeta, isNewConnectionPaused, PORTAL_STATUS_LABEL, progressSummary } from "@/lib/portal";
 import type { PortalGrades, PortalStatus } from "@/types";
 
 /**
@@ -26,6 +27,8 @@ export default function PortalGradeCard() {
     queryKey: ["portal", "status"],
     queryFn: () => api<PortalStatus>("/portal/status"),
   });
+  // 서버가 재개를 알리기 전까지는 신규 연동·재연동을 막는다(이용약관 제20조 제2항 확인 전)
+  const connectPaused = isNewConnectionPaused(status.data);
   const connected = status.data?.status === "ACTIVE" || status.data?.status === "AUTH_FAILED";
   const grades = useQuery({
     queryKey: ["portal", "grades"],
@@ -39,7 +42,11 @@ export default function PortalGradeCard() {
     onSuccess: async () => {
       setConfirmDisconnect(false);
       await client.invalidateQueries({ queryKey: ["portal"] });
-      toast("포털 연동을 해제했어요. 저장한 아이디와 비밀번호, 성적을 지웠어요. 트리니티로 다시 로그인하면 다시 연동돼요.");
+      toast(
+        connectPaused
+          ? "포털 연동을 해제했어요. 저장한 아이디와 비밀번호, 성적을 지웠어요. 학교 측 확인 전까지 신규 연동은 일시 중단돼 있어요."
+          : "포털 연동을 해제했어요. 저장한 아이디와 비밀번호, 성적을 지웠어요. 트리니티로 다시 로그인하면 다시 연동돼요.",
+      );
     },
   });
 
@@ -58,15 +65,19 @@ export default function PortalGradeCard() {
 
         {data?.status === "DISABLED" && <p className="hint">{data.message ?? "포털 연동을 준비하고 있어요."}</p>}
 
+        {data && data.status !== "DISABLED" && connectPaused && <PortalPauseNotice />}
+
         {(data?.status === "DISCONNECTED" || data?.status === "DISABLED") && (
           <>
-            <p className="hint">
-              포털 계정을 연동하면 성적이 공개될 때 알림을 보내 드려요. 성적을 확인하는 데만 쓰고, 언제든 해제할 수
-              있어요.
-            </p>
+            {!connectPaused && (
+              <p className="hint">
+                포털 계정을 연동하면 성적이 공개될 때 알림을 보내 드려요. 성적을 확인하는 데만 쓰고, 언제든 해제할 수
+                있어요.
+              </p>
+            )}
             {data?.status === "DISCONNECTED" && (
               <div className="form-actions">
-                <button type="button" className="primary" onClick={() => setConnectOpen(true)}>
+                <button type="button" className="primary" disabled={connectPaused} onClick={() => setConnectOpen(true)}>
                   포털 계정 연동하기
                 </button>
               </div>
@@ -84,7 +95,15 @@ export default function PortalGradeCard() {
               <span>마지막 확인</span>
               <span>{data.lastCheckedAt ? fmtDateTime(data.lastCheckedAt) : "아직 확인 전"}</span>
             </div>
-            {data.message && <p className="hint">{data.message}</p>}
+            {data.message && !(connectPaused && data.status === "AUTH_FAILED") && (
+              <p className="hint">{data.message}</p>
+            )}
+            {connectPaused && data.status === "AUTH_FAILED" && (
+              <p className="hint">
+                비밀번호가 바뀌어 자동 확인이 멈췄어요. 학교 측 확인 전까지는 다시 연동할 수 없으며, 아래에서 연동을
+                해제하실 수 있어요.
+              </p>
+            )}
 
             {items.length > 0 && (
               <>
@@ -123,7 +142,7 @@ export default function PortalGradeCard() {
             <InlineError error={grades.error ?? disconnect.error} />
 
             <div className="form-actions">
-              {data.status === "AUTH_FAILED" && (
+              {data.status === "AUTH_FAILED" && !connectPaused && (
                 <button type="button" className="primary" onClick={() => setConnectOpen(true)}>
                   다시 연동하기
                 </button>
@@ -143,7 +162,7 @@ export default function PortalGradeCard() {
         <InlineError error={status.error} />
       </div>
 
-      {connectOpen && <PortalConnectDialog onClose={() => setConnectOpen(false)} />}
+      {connectOpen && !connectPaused && <PortalConnectDialog onClose={() => setConnectOpen(false)} />}
     </section>
   );
 }
