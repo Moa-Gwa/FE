@@ -6,7 +6,7 @@ const ts = require('typescript');
 const mod = { exports: {} };
 const code = ts.transpileModule(readFileSync('src/lib/portal.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } }).outputText;
 new Function('exports', 'require', code)(mod.exports, require);
-const { isHidden, gradeLabel, evaluationBadge, gradeMeta, progressSummary, PORTAL_STATUS_LABEL } = mod.exports;
+const { isHidden, gradeLabel, evaluationBadge, gradeMeta, progressSummary, PORTAL_STATUS_LABEL, isNewConnectionPaused } = mod.exports;
 
 const item = (overrides = {}) => ({
   term: '2026-2학기', courseCode: 'GRC2101', courseName: '자료구조', section: '01', category: '전공필수',
@@ -50,4 +50,13 @@ test('공개된 과목 수를 셀 수 있다', () => {
 test('연동 상태 문구는 네 가지 상태를 모두 덮는다', () => {
   assert.deepEqual(Object.keys(PORTAL_STATUS_LABEL).sort(), ['ACTIVE', 'AUTH_FAILED', 'DISABLED', 'DISCONNECTED']);
   assert.equal(PORTAL_STATUS_LABEL.AUTH_FAILED, '다시 연동 필요');
+});
+
+test('신규 연동 일시 중단은 서버가 false를 명시할 때만 열린다', () => {
+  assert.equal(isNewConnectionPaused({ newConnectionPaused: true }), true);
+  assert.equal(isNewConnectionPaused({ newConnectionPaused: false }), false);
+  // 아직 값을 주지 않는 서버·로딩 전에는 중단으로 본다
+  assert.equal(isNewConnectionPaused({}), true);
+  assert.equal(isNewConnectionPaused(undefined), true);
+  assert.equal(isNewConnectionPaused(null), true);
 });

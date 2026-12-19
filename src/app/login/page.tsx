@@ -6,6 +6,7 @@ import { useState } from "react";
 import Link from "next/link";
 import InlineError from "@/components/InlineError";
 import Icon from "@/components/Icon";
+import PortalPauseNotice from "@/components/PortalPauseNotice";
 import { api } from "@/lib/api";
 import { isFirebaseAuthConfigured } from "@/lib/firebase";
 import { setSession } from "@/lib/session";
@@ -163,8 +164,13 @@ export default function LoginPage() {
               <label htmlFor="portalPassword">트리니티 비밀번호</label>
               <input id="portalPassword" name="portalPassword" type="password" required minLength={3} maxLength={100} autoComplete="current-password" />
             </div>
+            <PortalPauseNotice />
             <p className="hint">
-              트리니티로 로그인하면 재학생 인증이 바로 끝나고 성적 알림도 자동으로 연동돼요. 아이디와 비밀번호는 암호화해 저장해요. 저장을 원하지 않으면 카카오나 구글로 로그인해 주세요.
+              이미 트리니티 계정을 연동한 적이 있다면 그대로 로그인하실 수 있어요. 로그인하면 재학생 인증이 바로 끝나며,
+              로그인 후 내 정보에서 언제든 연동을 해제하실 수 있습니다.
+            </p>
+            <p className="hint">
+              처음 연동하는 계정은 지금 트리니티로 로그인할 수 없어요. 카카오나 구글로 로그인해 주세요.
             </p>
             <button className="primary" disabled={busy}>
               로그인

@@ -1,4 +1,4 @@
-import type { PortalConnectionStatus, PortalGradeItem } from "@/types";
+import type { PortalConnectionStatus, PortalGradeItem, PortalStatus } from "@/types";
 
 /** 서버가 성적 미공개 상태를 알릴 때 쓰는 값 */
 export const HIDDEN_GRADE = "비공개";
@@ -45,6 +45,14 @@ export const PORTAL_STATUS_LABEL: Record<PortalConnectionStatus, string> = {
   ACTIVE: "연동됨",
   AUTH_FAILED: "다시 연동 필요",
 };
+
+/**
+ * 신규 트리니티 연동 일시 중단 여부. 서버가 명시적으로 false를 돌려주기 전에는 중단으로 본다
+ * (이용약관 제20조 제2항 확인 전까지 새 연동을 막는 쪽이 안전).
+ */
+export function isNewConnectionPaused(status?: Pick<PortalStatus, "newConnectionPaused"> | null): boolean {
+  return status?.newConnectionPaused !== false;
+}
 
 /** 성적 공개 진행 상황. 예: "3과목 중 1과목 공개" */
 export function progressSummary(items: PortalGradeItem[]): string {

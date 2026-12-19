@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import InlineError from "@/components/InlineError";
+import PortalPauseNotice from "@/components/PortalPauseNotice";
 import { useToast } from "@/components/Providers";
 import { api } from "@/lib/api";
 import type { PortalStatus } from "@/types";
@@ -10,8 +11,9 @@ import type { PortalStatus } from "@/types";
 /**
  * 포털 계정 연동 창. 아이디·비밀번호 입력 → 서버 전송 → 실제 포털 로그인 확인 후 암호화 저장.
  * 비밀번호는 저장 후 조회 불가 → 이 창에서만 입력.
+ * 신규 연동이 중단된 동안(newConnectionPaused)에는 입력과 제출을 막고 안내만 보여 준다.
  */
-export default function PortalConnectDialog({ onClose }: { onClose: () => void }) {
+export default function PortalConnectDialog({ onClose, newConnectionPaused = false }: { onClose: () => void; newConnectionPaused?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const client = useQueryClient();
   const toast = useToast();
@@ -42,7 +44,7 @@ export default function PortalConnectDialog({ onClose }: { onClose: () => void }
     },
   });
 
-  const ready = portalId.trim().length > 0 && portalPassword.length >= 3;
+  const ready = !newConnectionPaused && portalId.trim().length > 0 && portalPassword.length >= 3;
 
   return (
     <dialog
@@ -67,6 +69,8 @@ export default function PortalConnectDialog({ onClose }: { onClose: () => void }
       <h2 id="portal-connect-title">포털 계정 연동</h2>
       <p className="hint">트리니티(통합인증) 아이디로 로그인해 성적을 확인해요. 학교 계정과 같은 아이디·비밀번호예요.</p>
 
+      {newConnectionPaused && <PortalPauseNotice />}
+
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -81,7 +85,7 @@ export default function PortalConnectDialog({ onClose }: { onClose: () => void }
             autoComplete="username"
             spellCheck={false}
             placeholder="학번 또는 포털 아이디"
-            disabled={connect.isPending}
+            disabled={connect.isPending || newConnectionPaused}
             onChange={(event) => setPortalId(event.target.value)}
           />
         </div>
@@ -93,7 +97,7 @@ export default function PortalConnectDialog({ onClose }: { onClose: () => void }
             value={portalPassword}
             autoComplete="current-password"
             placeholder="포털 비밀번호"
-            disabled={connect.isPending}
+            disabled={connect.isPending || newConnectionPaused}
             onChange={(event) => setPortalPassword(event.target.value)}
           />
         </div>
@@ -114,7 +118,7 @@ export default function PortalConnectDialog({ onClose }: { onClose: () => void }
             취소
           </button>
           <button type="submit" className="primary" disabled={!ready || connect.isPending}>
-            {connect.isPending ? "확인 중…" : "연동하기"}
+            {connect.isPending ? "확인 중…" : newConnectionPaused ? "일시 중단" : "연동하기"}
           </button>
         </div>
       </form>
