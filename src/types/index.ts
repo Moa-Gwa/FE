@@ -152,6 +152,8 @@ export interface PortalStatus {
   connectedAt: string | null;
   gradeCount: number;
   gradesEnabled: boolean;
+  /** 신규 트리니티 연동 일시 중단 여부. true면 새 연동·재연동을 막고 기존 연동 해제만 허용 */
+  newConnectionPaused: boolean;
   message: string | null;
 }
 

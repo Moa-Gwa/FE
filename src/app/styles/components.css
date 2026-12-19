@@ -1431,3 +1431,26 @@ fieldset.blocks-editor {
 .portal-connect-dialog .form-group {
   margin-bottom: 10px;
 }
+/* 신규 트리니티 연동 일시 중단 안내(내 정보 > 성적 알림, 트리니티 로그인, 연동 창) */
+.portal-pause-notice {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--badge-yellow-soft);
+  color: var(--g800);
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.portal-pause-notice strong {
+  color: var(--badge-yellow);
+  font-size: 14px;
+}
+.portal-pause-notice p {
+  margin: 0;
+}
