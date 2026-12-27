@@ -25,7 +25,11 @@ const CATEGORY_ICON: Record<string, IconName> = {
   RECRUIT: "megaphone",
   CAREER: "briefcase",
   ETC: "dots",
+  DORM_STEPHEN: "home",
+  DORM_FRANCIS: "home",
 };
+// 홈 카테고리 줄에서 빼는 항목(탐색에서는 그대로 보임). 자리에 기숙사 카테고리가 들어감
+const HOME_HIDDEN = new Set(["SNACK", "PARTNERSHIP", "STUDENT_FEE"]);
 
 export default function StudentHome() {
   const session = useSession();
@@ -108,7 +112,7 @@ export default function StudentHome() {
           </Link>
         </div>
         <div className="category-row">
-          {categories.map((c) => (
+          {categories.filter((c) => !HOME_HIDDEN.has(c.code)).map((c) => (
             <Link key={c.code} href={`/explore?category=${c.code}`} className="category">
               <span>
                 <Icon name={CATEGORY_ICON[c.code] ?? "dots"} />
