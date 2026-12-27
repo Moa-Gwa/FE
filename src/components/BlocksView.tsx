@@ -1,3 +1,4 @@
+import Link from "next/link";
 import ReactMarkdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
@@ -19,7 +20,15 @@ export default function BlocksView({ blocks }: { blocks: Block[] }) {
           <div key={i} className="blk-text md">
             <ReactMarkdown
               remarkPlugins={PLUGINS}
-              components={{ a: ({ node: _node, ...props }) => <a {...props} target="_blank" rel="noopener noreferrer" /> }}
+              components={{
+                // 앱 안 경로(/로 시작)는 같은 창에서 버튼처럼, 외부 주소는 새 창으로 엶
+                a: ({ node: _node, href, children, ...props }) =>
+                  href?.startsWith("/") && !href.startsWith("//") ? (
+                    <Link href={href} className="md-action">{children}</Link>
+                  ) : (
+                    <a {...props} href={href} target="_blank" rel="noopener noreferrer">{children}</a>
+                  ),
+              }}
             >
               {b.text}
             </ReactMarkdown>
