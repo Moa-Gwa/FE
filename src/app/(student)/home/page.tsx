@@ -19,12 +19,11 @@ const CATEGORY_ICON: Record<string, IconName> = {
   SCHOLARSHIP: "award",
   WELFARE: "gift",
   EVENT: "sparkle",
-  SNACK: "coffee",
-  PARTNERSHIP: "tag",
-  STUDENT_FEE: "wallet",
   RECRUIT: "megaphone",
   CAREER: "briefcase",
   ETC: "dots",
+  DORM_STEPHEN: "home",
+  DORM_FRANCIS: "home",
 };
 
 export default function StudentHome() {
