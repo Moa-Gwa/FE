@@ -1238,6 +1238,17 @@ h3 {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+/* 공지 본문의 앱 안 링크(관심 추가 등)는 누르기 쉬운 버튼 모양 */
+.md a.md-action {
+  display: inline-block;
+  margin: 4px 6px 4px 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--coral-strong);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
 .md table {
   display: block;
   max-width: 100%;

@@ -37,6 +37,13 @@ test('notice text renders Notion-style markdown', () => {
   assert.match(html, /<a href="https:\/\/forms.example\/a" target="_blank" rel="noopener noreferrer">신청<\/a>/);
 });
 
+test('in-app links render as same-tab action buttons', () => {
+  const html = render('[프란치스코관 공지 받기](/my/interests/add?category=DORM_FRANCIS) [외부](//evil.example)');
+  assert.match(html, /<a class="md-action" href="\/my\/interests\/add\?category=DORM_FRANCIS">프란치스코관 공지 받기<\/a>/);
+  assert.doesNotMatch(html, /md-action" href="\/\/evil/);
+  assert.match(html, /href="\/\/evil.example" target="_blank"/);
+});
+
 test('notice markdown never renders HTML or script links', () => {
   const html = render('<img src=x onerror="alert(1)"> [링크](javascript:alert(1))');
   assert.doesNotMatch(html, /<img/);
