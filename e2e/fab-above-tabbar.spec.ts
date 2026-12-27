@@ -11,8 +11,6 @@ async function open(page: Page, path: string) {
     else await route.fulfill({ json: [] });
   });
   await page.goto(path);
-  // 홈 화면 웹앱의 아래쪽 안전 영역처럼 탭바를 높임
-  await page.addStyleTag({ content: '.m-nav { padding-bottom: 40px !important; }' });
 }
 
 for (const [path, name] of [['/home', '학교 안내 챗봇'], ['/life', 'life-fab']] as const) {
@@ -22,6 +20,8 @@ for (const [path, name] of [['/home', '학교 안내 챗봇'], ['/life', 'life-f
     const nav = page.getByRole('navigation', { name: '주 메뉴' });
     const button = path === '/home' ? page.getByRole('button', { name }) : page.locator('.life-fab').first();
     await expect(button).toBeVisible();
+    // 화면이 뜬 뒤 홈 화면 웹앱의 아래쪽 안전 영역처럼 탭바 padding만 높임. 높이 측정이 뒤늦은 변화도 따라가는지 확인
+    await page.addStyleTag({ content: '.m-nav { padding-bottom: 40px !important; }' });
     await expect.poll(async () => {
       const n = (await nav.boundingBox())!;
       const b = (await button.boundingBox())!;

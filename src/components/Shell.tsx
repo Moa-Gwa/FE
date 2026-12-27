@@ -64,7 +64,8 @@ export default function Shell({ role, children }: { role: "STUDENT" | "ADMIN"; c
     if (!nav) return;
     const root = document.documentElement;
     const observer = new ResizeObserver(() => root.style.setProperty("--m-nav-h", `${nav.getBoundingClientRect().height}px`));
-    observer.observe(nav);
+    // 기본값(content-box)은 안전 영역 padding만 바뀌면 알리지 않아 border-box로 관찰
+    observer.observe(nav, { box: "border-box" });
     return () => {
       observer.disconnect();
       root.style.removeProperty("--m-nav-h");
