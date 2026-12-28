@@ -84,7 +84,7 @@ Google 로그인은 리디렉션 방식이라 `authDomain`을 앱 주소로 두�
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8080   # HTTPS 실행 시 빈 값
 
 NEXT_PUBLIC_FIREBASE_API_KEY=
-NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=                # 로컬 HTTPS는 localhost:3000, 운영은 moagwa.zruor.cc
+NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=                # 로컬 HTTPS는 localhost:3000, 개발 서버는 dev.moagwa.zruor.cc, 운영은 moagwa.zruor.cc
 NEXT_PUBLIC_FIREBASE_PROJECT_ID=
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=
 NEXT_PUBLIC_FIREBASE_APP_ID=
