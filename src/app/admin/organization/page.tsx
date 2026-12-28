@@ -60,6 +60,47 @@ function OrgForm({ org }: { org: AdminOrg }) {
   );
 }
 
+function PasswordForm() {
+  const toast = useToast();
+  const change = useMutation({
+    mutationFn: (form: HTMLFormElement) =>
+      api<void>("/admin/password", { method: "PUT", body: Object.fromEntries(new FormData(form)) }),
+    onSuccess: (_, form) => {
+      form.reset();
+      toast("비밀번호를 바꿨어요.");
+    },
+  });
+
+  return (
+    <form
+      className="form-card stack"
+      onSubmit={(e) => {
+        e.preventDefault();
+        change.mutate(e.currentTarget);
+      }}
+    >
+      <div className="section-heading">
+        <h2>비밀번호 변경</h2>
+      </div>
+      <div className="form-group">
+        <label htmlFor="currentPassword">현재 비밀번호</label>
+        <input id="currentPassword" name="currentPassword" type="password" required autoComplete="current-password" />
+      </div>
+      <div className="form-group">
+        <label htmlFor="newPassword">새 비밀번호 (10자 이상)</label>
+        <input id="newPassword" name="newPassword" type="password" minLength={10} maxLength={100} required autoComplete="new-password" />
+        <span className="hint">바꾸면 다른 기기에서는 최대 15분 안에 로그아웃돼요.</span>
+      </div>
+      <InlineError error={change.error} />
+      <div className="form-actions">
+        <button className="primary" disabled={change.isPending}>
+          비밀번호 변경
+        </button>
+      </div>
+    </form>
+  );
+}
+
 export default function OrganizationPage() {
   const session = useSession();
   const query = useQuery({ queryKey: ["admin", "organization"], queryFn: () => api<AdminOrg>("/admin/organization") });
@@ -68,7 +109,10 @@ export default function OrganizationPage() {
     <>
       <TopBar title="조직 관리" sub="공지를 발행하는 단체 정보를 관리합니다." />
       <div className="grid two">
-        {query.data ? <OrgForm key={query.data.id} org={query.data} /> : <div className="empty">불러오는 중…</div>}
+        <div className="stack">
+          {query.data ? <OrgForm key={query.data.id} org={query.data} /> : <div className="empty">불러오는 중…</div>}
+          <PasswordForm />
+        </div>
         <aside className="insight">
           <div className="eyebrow">ACCOUNT</div>
           <h3>관리자 정보</h3>
