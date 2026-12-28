@@ -9,6 +9,7 @@ import Icon from "@/components/Icon";
 import PortalPauseNotice from "@/components/PortalPauseNotice";
 import { api } from "@/lib/api";
 import { isFirebaseAuthConfigured } from "@/lib/firebase";
+import { createKakaoState } from "@/lib/kakaoLogin";
 import { setSession } from "@/lib/session";
 import type { OrgRef } from "@/types";
 
@@ -67,7 +68,7 @@ export default function LoginPage() {
     const redirect = `${window.location.origin}/login/kakao`;
     window.location.href =
       `https://kauth.kakao.com/oauth/authorize?client_id=${KAKAO_CLIENT_ID}` +
-      `&redirect_uri=${encodeURIComponent(redirect)}&response_type=code`;
+      `&redirect_uri=${encodeURIComponent(redirect)}&response_type=code&state=${createKakaoState()}`;
   }
 
   return (
