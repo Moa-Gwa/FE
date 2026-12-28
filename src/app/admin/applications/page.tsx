@@ -89,7 +89,7 @@ function ApplicationCard({
   });
   const resend = useMutation({
     mutationFn: () => api<SetupLinkIssued>(`/admin/applications/${a.id}/resend-setup`, { method: "POST" }),
-    onSuccess: (r) => issued(r, "설정 링크를 다시 보냈어요."),
+    onSuccess: (r) => issued(r, "비밀번호 설정 링크를 메일로 보냈어요."),
   });
   const reject = useMutation({
     mutationFn: () =>
@@ -148,7 +148,7 @@ function ApplicationCard({
       {a.status === "APPROVED" && (
         <div className="btn-row">
           <button className="secondary" disabled={busy} onClick={() => resend.mutate()}>
-            설정 링크 재발급
+            비밀번호 설정 링크 보내기
           </button>
         </div>
       )}
