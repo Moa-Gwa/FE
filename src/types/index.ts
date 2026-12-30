@@ -141,43 +141,6 @@ export interface NotificationSettings {
   urgent: boolean;
 }
 
-/** 포털 연동 상태. DISABLED는 서버에 암호화 키가 없어 기능이 꺼진 경우 */
-export type PortalConnectionStatus = "DISABLED" | "DISCONNECTED" | "ACTIVE" | "AUTH_FAILED";
-
-export interface PortalStatus {
-  status: PortalConnectionStatus;
-  /** 가운데를 가린 포털 아이디(예: 2021**34). 연동하지 않았으면 null */
-  portalId: string | null;
-  lastCheckedAt: string | null;
-  connectedAt: string | null;
-  gradeCount: number;
-  gradesEnabled: boolean;
-  /** 신규 트리니티 연동 일시 중단 여부. true면 새 연동·재연동을 막고 기존 연동 해제만 허용 */
-  newConnectionPaused: boolean;
-  message: string | null;
-}
-
-/** 성적 한 과목. 미공개 과목은 published=false이고 grade·score가 "비공개" */
-export interface PortalGradeItem {
-  term: string | null;
-  courseCode: string | null;
-  courseName: string;
-  /** 분반 */
-  section: string | null;
-  category: string | null;
-  credits: string | null;
-  grade: string | null;
-  score: string | null;
-  evaluation: string | null;
-  professor: string | null;
-  published: boolean;
-}
-
-export interface PortalGrades {
-  items: PortalGradeItem[];
-  checkedAt: string | null;
-}
-
 export interface AdminNotice {
   id: number;
   title: string;
