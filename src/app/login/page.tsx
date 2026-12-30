@@ -6,7 +6,6 @@ import { useState } from "react";
 import Link from "next/link";
 import InlineError from "@/components/InlineError";
 import Icon from "@/components/Icon";
-import PortalPauseNotice from "@/components/PortalPauseNotice";
 import { api } from "@/lib/api";
 import { isFirebaseAuthConfigured } from "@/lib/firebase";
 import { createKakaoState } from "@/lib/kakaoLogin";
@@ -15,7 +14,7 @@ import type { OrgRef } from "@/types";
 
 const KAKAO_CLIENT_ID = process.env.NEXT_PUBLIC_KAKAO_CLIENT_ID;
 
-type Mode = "choose" | "student" | "portal" | "admin";
+type Mode = "choose" | "student" | "admin";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,24 +33,6 @@ export default function LoginPage() {
       });
       setSession({ role: "ADMIN", name: res.name, organization: res.organization, operator: res.operator });
       router.replace("/admin/dashboard");
-    } catch (e) {
-      setError((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function portal(formData: FormData) {
-    setBusy(true);
-    setError("");
-    try {
-      const res = await api<{ nickname: string; onboarded: boolean; verified: boolean; consented: boolean }>("/auth/portal", {
-        method: "POST",
-        auth: false,
-        body: { portalId: formData.get("portalId"), portalPassword: formData.get("portalPassword") },
-      });
-      setSession({ role: "STUDENT", name: res.nickname, onboarded: res.onboarded, verified: res.verified, consented: res.consented });
-      router.replace(res.onboarded ? "/home" : "/my/interests?welcome=1");
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -122,9 +103,6 @@ export default function LoginPage() {
 
         {mode === "student" && (
           <div className="role-buttons">
-            <button type="button" className="primary" disabled={busy} onClick={() => setMode("portal")}>
-              트리니티로 로그인
-            </button>
             {isFirebaseAuthConfigured && (
               <button
                 type="button"
@@ -153,33 +131,6 @@ export default function LoginPage() {
               ← 돌아가기
             </button>
           </div>
-        )}
-
-        {mode === "portal" && (
-          <form action={portal} className="role-buttons" style={{ textAlign: "left" }}>
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label htmlFor="portalId">트리니티 아이디(학번)</label>
-              <input id="portalId" name="portalId" required maxLength={20} autoComplete="username" />
-            </div>
-            <div className="form-group" style={{ marginBottom: 0 }}>
-              <label htmlFor="portalPassword">트리니티 비밀번호</label>
-              <input id="portalPassword" name="portalPassword" type="password" required minLength={3} maxLength={100} autoComplete="current-password" />
-            </div>
-            <PortalPauseNotice />
-            <p className="hint">
-              이미 트리니티 계정을 연동한 적이 있다면 그대로 로그인하실 수 있어요. 로그인하면 재학생 인증이 바로 끝나며,
-              로그인 후 내 정보에서 언제든 연동을 해제하실 수 있습니다.
-            </p>
-            <p className="hint">
-              처음 연동하는 계정은 지금 트리니티로 로그인할 수 없어요. 카카오나 구글로 로그인해 주세요.
-            </p>
-            <button className="primary" disabled={busy}>
-              로그인
-            </button>
-            <button type="button" className="link-btn" onClick={() => { setError(""); setMode("student"); }}>
-              ← 돌아가기
-            </button>
-          </form>
         )}
 
         {mode === "admin" && (
